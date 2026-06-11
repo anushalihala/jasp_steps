@@ -24,7 +24,9 @@ Design recap (2 × 2 × 2):
 2. **Normalise labels:** strip whitespace, upper-case `group` and `pd_type`.
 3. **Change score** computed per patient:
 
-   $$\text{change}_i = \text{moca\_post}_i - \text{moca\_pre}_i$$
+   ```
+   change = moca_post − moca_pre        (per patient)
+   ```
 
 4. **Cells** built by crossing group × subtype: Exp-TD, Exp-PIGD, Control-TD,
    Control-PIGD (20 each).
@@ -33,16 +35,19 @@ Design recap (2 × 2 × 2):
 For each cell and each group marginal, report mean and **sample** SD
 (`ddof = 1`, i.e. divide by *n − 1*):
 
-$$\bar{x}=\frac{1}{n}\sum_{i=1}^{n}x_i \qquad
-s=\sqrt{\frac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar{x})^2}$$
+```
+x̄ = (1/n) · Σ xᵢ
+
+s  = sqrt(  Σ(xᵢ − x̄)² / (n − 1)  )
+```
 
 ### Assumption checks (run *before* every test, decide which test to use)
 
 - **Normality — Shapiro–Wilk** on the relevant distribution (the *differences*
   for paired tests; each *group* for independent tests). Needs n ≥ 3.
-  Normal if $p_{SW} \ge 0.05$.
+  Normal if p(Shapiro–Wilk) ≥ 0.05.
 - **Equal variance — Levene's test** (independent tests only).
-  Equal variances if $p_{Levene} \ge 0.05$.
+  Equal variances if p(Levene) ≥ 0.05.
 
 ### Test-selection logic (this is what makes the chosen test "automatic")
 
@@ -56,14 +61,19 @@ s=\sqrt{\frac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar{x})^2}$$
 
 ### Effect sizes
 
-- **Paired — Cohen's $d_z$:**
+- **Paired — Cohen's dz:**
 
-  $$d_z=\frac{\bar{d}}{s_d},\qquad d=\text{post}-\text{pre}$$
+  ```
+  dz = d̄ / s_d           where d = post − pre
+  ```
 
-- **Independent — Cohen's $d$** (pooled SD):
+- **Independent — Cohen's d** (pooled SD):
 
-  $$d=\frac{\bar{x}_a-\bar{x}_b}{s_{pooled}},\qquad
-  s_{pooled}=\sqrt{\frac{(n_1-1)s_a^2+(n_2-1)s_b^2}{n_1+n_2-2}}$$
+  ```
+  d = (x̄_a − x̄_b) / s_pooled
+
+  s_pooled = sqrt(  [ (n₁−1)·s_a² + (n₂−1)·s_b² ] / (n₁ + n₂ − 2)  )
+  ```
 
 - **Magnitude labels:** |d| < 0.2 negligible · < 0.5 small · < 0.8 medium · ≥ 0.8 large.
 - *(When a non-parametric test is used, JASP reports the **rank-biserial
@@ -77,16 +87,18 @@ s=\sqrt{\frac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar{x})^2}$$
 
 **Equations**
 
-- Differences $d_i=\text{post}_i-\text{pre}_i$, $n=$ pairs.
+- Differences d = post − pre, n = number of pairs.
 - If normal — **paired *t*:**
 
-  $$t=\frac{\bar{d}}{s_d/\sqrt{n}},\qquad df=n-1$$
+  ```
+  t = d̄ / (s_d / √n)        df = n − 1
+  ```
 
-- If non-normal — **Wilcoxon signed-rank:** rank $|d_i|$ (drop zeros),
-  $W^{+}=\sum$ ranks of positive diffs, $W^{-}=\sum$ ranks of negative diffs;
-  test statistic $W=\min(W^{+},W^{-})$ (no df).
+- If non-normal — **Wilcoxon signed-rank:** rank the |d| values (drop zeros),
+  W⁺ = sum of ranks of positive diffs, W⁻ = sum of ranks of negative diffs;
+  test statistic W = min(W⁺, W⁻) (no df).
 
-**Effect size:** $d_z$. **Reported means:** POST vs PRE.
+**Effect size:** dz. **Reported means:** POST vs PRE.
 
 ---
 
@@ -98,19 +110,27 @@ s=\sqrt{\frac{1}{n-1}\sum_{i=1}^{n}(x_i-\bar{x})^2}$$
 
 - If normal + equal var — **Student *t*:**
 
-  $$t=\frac{\bar{x}_a-\bar{x}_b}{s_{pooled}\sqrt{\tfrac{1}{n_1}+\tfrac{1}{n_2}}},
-  \qquad df=n_1+n_2-2$$
+  ```
+  t = (x̄_a − x̄_b) / ( s_pooled · √(1/n₁ + 1/n₂) )        df = n₁ + n₂ − 2
+  ```
 
 - If normal, unequal var — **Welch *t*:**
 
-  $$t=\frac{\bar{x}_a-\bar{x}_b}{\sqrt{\tfrac{s_a^2}{n_1}+\tfrac{s_b^2}{n_2}}},
-  \qquad df=\frac{\left(\tfrac{s_a^2}{n_1}+\tfrac{s_b^2}{n_2}\right)^2}
-  {\tfrac{(s_a^2/n_1)^2}{n_1-1}+\tfrac{(s_b^2/n_2)^2}{n_2-1}}$$
+  ```
+  t = (x̄_a − x̄_b) / √( s_a²/n₁ + s_b²/n₂ )
+
+            ( s_a²/n₁ + s_b²/n₂ )²
+  df = ─────────────────────────────────────────────
+       (s_a²/n₁)²/(n₁−1) + (s_b²/n₂)²/(n₂−1)
+  ```
 
 - If non-normal — **Mann–Whitney U:**
-  $U_1=R_1-\tfrac{n_1(n_1+1)}{2}$, $U=\min(U_1,U_2)$, where $R_1$ is the rank sum of group 1.
 
-**Effect size:** Cohen's $d$.
+  ```
+  U₁ = R₁ − n₁(n₁+1)/2        U = min(U₁, U₂)      R₁ = rank sum of group 1
+  ```
+
+**Effect size:** Cohen's d.
 
 ---
 
@@ -134,10 +154,12 @@ Run within Experimental, within Control, and overall → 3 tests.
 **Holm step-down.** Sort the 15 p-values ascending; for the value at rank *k*
 (k = 1 … m, m = 15):
 
-$$p^{Holm}_{(k)}=\min\!\Big(1,\ \max_{j\le k}\big[(m-j+1)\,p_{(j)}\big]\Big)$$
+```
+p_holm(k) = min( 1,  max over j ≤ k of [ (m − j + 1) · p(j) ] )
+```
 
 i.e. multiply the smallest p by m, the next by m−1, …, enforce monotonic
-non-decreasing, cap at 1. Use $p^{Holm}$ for any confirmatory claim.
+non-decreasing, cap at 1. Use p_holm for any confirmatory claim.
 
 **Tally:** 6 (A) + 3 (B) + 3 (C) + 3 (D) = **15 tests**.
 
